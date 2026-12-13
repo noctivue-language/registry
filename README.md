@@ -4,12 +4,11 @@ Noctivue's Package Registry — the index for external libraries released from
 `libs/` in the language project. Standard libraries ship with the SDK and are
 **not** in this registry.
 
-> **Bootstrap status:** the signed catalog installed here is a **staging**
-> catalog. It is signed by `noctivue-staging-root-2026`, a deliberately
-> reproducible key intended only for fixtures and bootstrap verification. It is
-> **not** a production trust root. The registry owner must provision a
-> production root out-of-band and pin its fingerprint in the SDK/CLI before any
-> package is published. No package records are present yet.
+> **Bootstrap status:** the active catalog is snapshot 2, signed by the
+> production root `noctivue-production-root-2026` (fingerprint and publisher key
+> in `keys/TRUST_ROOTS.md`). The original staging-signed snapshot 1 is archived
+> under `index/v1/history/snapshot-1/` for audit only. No package records are
+> present yet: publication and the CLI transport are still being implemented.
 
 ## Installed layout
 
@@ -24,10 +23,10 @@ docs/REGISTRY_INDEX_V1_DESIGN.md        frozen policy and canonicalization rules
 
 - `schema`: `noctivue-registry-index/v1`
 - `registry_id`: `noctivue-external-libs`
-- `snapshot_version`: `1` (monotonic; rollback and duplicates are rejected)
+- `snapshot_version`: `2` (monotonic; rollback and duplicates are rejected)
 - `created` / `expires`: `2026-12-13T00:00:00Z` / `2027-06-13T00:00:00Z`
-- catalog digest: `sha256:88db533cff2a3c188b44743f02a01f3a74eae4c495b836644f19ab0a68e963c7`
-- pinned staging fingerprint: `sha256:493adcfb4e859e2ca2784074f1fde62c373239cd7071060d9e19403cb515481d`
+- catalog digest: `sha256:b477d82fdf7a3bc6951e66ee6e657370c7d6d6aa93e460e319cd2e24d24d5243`
+- pinned production root fingerprint: `sha256:579443a1249d066377f7d66656bcde067acdf053dd4d15cf286df81fbc7f26fe`
 
 The catalog signature payload is domain-separated:
 `noctivue-registry-catalog-v1:<registry_id>:<snapshot_version>:<sha256(canonical catalog bytes)>`.
@@ -46,7 +45,8 @@ metadata; a publisher signature authenticates name, version, and archive digest.
 
 - [x] v1 catalog schema, canonicalization rules, and record schema
 - [x] empty signed catalog installed and verified
-- [ ] production root key provisioned out-of-band and pinned by SDK/CLI
+- [x] production root and publisher keys generated; private seeds stored outside git; public fingerprints pinned in `keys/TRUST_ROOTS.md`
+- [ ] fingerprints pinned in SDK/CLI config (in progress)
 - [ ] authenticated HTTPS registry transport in the `noct` CLI
 - [ ] real publication path (`noct publish` is dry-run only today)
 - [ ] canary package release (clean install, tamper/rotation/yank/offline checks)
