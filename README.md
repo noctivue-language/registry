@@ -46,10 +46,10 @@ metadata; a publisher signature authenticates name, version, and archive digest.
 - [x] v1 catalog schema, canonicalization rules, and record schema
 - [x] empty signed catalog installed and verified
 - [x] production root and publisher keys generated; private seeds stored outside git; public fingerprints pinned in `keys/TRUST_ROOTS.md`
-- [ ] fingerprints pinned in SDK/CLI config (in progress)
-- [ ] authenticated HTTPS registry transport in the `noct` CLI
-- [ ] real publication path (`noct publish` is dry-run only today)
-- [ ] canary package release (clean install, tamper/rotation/yank/offline checks)
+- [x] root fingerprint pinned in the CLI (`noct registry keys` / `verify`)
+- [x] publish transport via the authenticated `gh` CLI (TLS, redirects, uploads)
+- [x] real publication path: `noct registry publish --yes` (`noct publish` remains dry-run)
+- [ ] production canary release (staging publish path validated 2026-12-13; clean install, tamper/rotation/yank/offline checks still pending)
 - [ ] first `gui-<slug>` package release and `libs/ui` pinned to published versions
 
 A commit or push to the Noctivue language repository does **not** publish a

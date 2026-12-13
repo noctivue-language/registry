@@ -171,21 +171,32 @@ Push access was granted and the index was installed on 2026-12-13:
 
 Status of the remaining steps:
 
-1. **BLOCKED (owner decision):** freeze the production root key, record its
-   fingerprint out-of-band, and pin it in the SDK/CLI. Do **not** promote the
-   staging key to production.
+1. **DONE:** production root and publisher
+   keys were generated; private seeds are outside git at
+   `%APPDATA%\noctivue\registry-keys\` with a user-only ACL; public keys and
+   fingerprints are pinned at `registry/keys/TRUST_ROOTS.md` and in local public
+   fixtures, and pinned in the CLI (`noct-cli/src/cmd_registry.rs`). The staging
+   key is archived audit-only and is not trusted by the production catalog.
 2. **DONE:** committed the schema, canonicalization rules, empty signed catalog,
-   and staging key/fingerprint. `packages: []`.
+   and staging key/fingerprint. Snapshot 2 is re-signed by the production root
+   (install commit `fdd6f8d`). `packages: []`.
 3. **DONE:** verified byte-exact installation and signature/fingerprint binding
    with the local fixture suite (`noct-cli/tests/registry_index_v1.rs`, 5/5 pass).
-4. **BLOCKED:** build/publish a package. For each release: package
+4. **CAPABILITY READY, nothing published yet:** `noct registry publish` packages
+   deterministically, signs with the publisher key, creates immutable GitHub
+   Release assets, binds the manifest by hash, adds the catalog record, bumps
+   `snapshot_version`, re-signs with the root, verifies, commits and pushes.
+   `noct publish` itself stays dry-run only. For each release: package
    deterministically, validate its manifest, compute hashes, obtain the
    publisher signature, create the immutable `<name>-<version>` Release with its
    assets, add the signed catalog record, bump `snapshot_version`, re-sign, and
-   verify from a clean consumer project. `noct publish` is still dry-run only.
-5. **BLOCKED:** canary release in a staging registry — clean-cache install,
-   tampered-catalog and tampered-archive rejection, key rotation, yank,
-   frozen/offline rebuild, and old-lock retention — before any `gui-<slug>`
+   verify from a clean consumer project.
+5. **PENDING (production), VALIDATED IN STAGING:** the full publish path was
+   exercised on 2026-12-13 against a disposable private staging repo: Release
+   assets, hash fetch-back, snapshot 3 signed by the pinned root, verification,
+   and push all passed. The remaining production canary items are clean-cache
+   install, tampered-catalog and tampered-archive rejection, key rotation, yank,
+   frozen/offline rebuild, and old-lock retention before any `gui-<slug>`
    package and before moving `libs/ui` to published versions.
 
 A registry push is a package release operation; a Noctivue source-repo push is
