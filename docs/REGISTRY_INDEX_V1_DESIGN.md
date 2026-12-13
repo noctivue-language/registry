@@ -1,10 +1,10 @@
 # Signed registry index v1 — local design and fixtures
 
-**Status:** design-step deliverable. The catalog in
-`noct-cli/tests/fixtures/registry-index/` is a **local fixture** with an
-**empty package list** and a **staging-only signing key**. It is not a published
-index, not a trust root for production, and not permission to build or publish a
-package. Installing it on the registry is a separate, later operation (§9).
+**Status:** design-step deliverable, now installed as a **staging bootstrap**
+at `https://github.com/noctivue-language/registry` (commit `442c044`). The
+catalog has an **empty package list** and a **staging-only signing key**. It is
+not a production trust root and is not permission to build or publish a package.
+The remaining blockers are recorded in §8.
 
 This document freezes the policy decisions that
 `docs/PACKAGE_REGISTRY_INDEX_PLAN.md` ("Delivery sequence", step 1) requires
@@ -152,37 +152,51 @@ cargo test -p noct-cli --test registry_index_v1
 
 `noct publish` remains dry-run only; no fixture here is a published artifact.
 
-## 8. Install procedure (after push access is granted)
+## 8. Install procedure and installation record
 
-This is the "install the index before building any package" step. It is blocked
-until write access to `noctivue-language/registry` is available (the current
-account `kabyead` has `pull: true`, `push: false`).
+Push access was granted and the index was installed on 2026-12-13:
 
-1. Freeze the production root key with the owner; record its fingerprint
-   out-of-band and replace the staging key pin in the SDK/CLI config. Do **not**
-   copy the staging key into production trust.
-2. Create `index/v1/`, `keys/`, and `schema/` in the registry repo; commit the
-   schema, canonicalization rules, empty signed catalog, and pinned root
-   fingerprint. The first committed catalog has `packages: []`.
-3. Verify from a clean checkout: canonical bytes match, signature verifies
-   against the pinned root, snapshot is fresh and monotonic.
-4. Only afterwards build a package. For each release: package deterministically,
-   validate its manifest, compute hashes, obtain the publisher signature,
-   create the immutable `<name>-<version>` Release with its assets, add the
-   signed catalog record, bump `snapshot_version`, re-sign, and verify from a
-   clean consumer project.
-5. Canary first in a staging registry: clean-cache install, tampered-catalog and
-   tampered-archive rejection, key rotation, yank, frozen/offline rebuild, and
-   retention of an old lock. Only then publish `gui-<slug>` packages and move
-   `libs/ui` to exact published versions.
+- Registry: `https://github.com/noctivue-language/registry`, branch `main`.
+- Install commit: `442c044` ("Install signed v1 external-library catalog
+  (staging bootstrap)").
+- Installed paths: `index/v1/catalog.json`, `index/v1/catalog.sig`,
+  `keys/noctivue-staging-root-2026.pub`, `.fingerprint`,
+  `schema/catalog-v1.schema.json`, `docs/REGISTRY_INDEX_V1_DESIGN.md`,
+  `README.md`, and `.gitattributes` (keeps signed bytes exact under
+  `core.autocrlf=true`).
+- Catalog digest as installed:
+  `sha256:88db533cff2a3c188b44743f02a01f3a74eae4c495b836644f19ab0a68e963c7`.
+- Every installed file was fetched back through the GitHub API and byte-compared
+  against the local fixtures (SHA-256 match for all five signed/schema files).
+
+Status of the remaining steps:
+
+1. **BLOCKED (owner decision):** freeze the production root key, record its
+   fingerprint out-of-band, and pin it in the SDK/CLI. Do **not** promote the
+   staging key to production.
+2. **DONE:** committed the schema, canonicalization rules, empty signed catalog,
+   and staging key/fingerprint. `packages: []`.
+3. **DONE:** verified byte-exact installation and signature/fingerprint binding
+   with the local fixture suite (`noct-cli/tests/registry_index_v1.rs`, 5/5 pass).
+4. **BLOCKED:** build/publish a package. For each release: package
+   deterministically, validate its manifest, compute hashes, obtain the
+   publisher signature, create the immutable `<name>-<version>` Release with its
+   assets, add the signed catalog record, bump `snapshot_version`, re-sign, and
+   verify from a clean consumer project. `noct publish` is still dry-run only.
+5. **BLOCKED:** canary release in a staging registry — clean-cache install,
+   tampered-catalog and tampered-archive rejection, key rotation, yank,
+   frozen/offline rebuild, and old-lock retention — before any `gui-<slug>`
+   package and before moving `libs/ui` to published versions.
 
 A registry push is a package release operation; a Noctivue source-repo push is
 not. Keep the two statuses separate in release notes and CI.
 
 ## 9. Relation to the GUI catalogue
 
-The GUI plan's prerequisite is satisfied by §8 steps 1–4, not by creating a
-`libs/gui/index` directory in this project. Until those steps are done, develop
-against local path fixtures only and label their provenance as local/unpublished.
-No `gui-<slug>` package is built, and `libs/ui` keeps local relative `path`
-dependencies, until a real registry record exists.
+The index-before-package prerequisite is a registry-repository operation (§8),
+not a `libs/gui/index` directory in this project. The empty signed catalog is now
+installed, but §8 steps 1 and 4–5 are still blocked, so **no package may be built
+or published yet**. Keep developing against local path fixtures only and label
+their provenance as local/unpublished. No `gui-<slug>` package is built, and
+`libs/ui` keeps local relative `path` dependencies, until a real registry record
+exists.
