@@ -1,0 +1,4 @@
+# Signed bytes, digests and keys must round-trip exactly. No EOL normalization.
+index/** -text
+keys/** -text
+schema/** -text
