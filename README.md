@@ -49,6 +49,8 @@ metadata; a publisher signature authenticates name, version, and archive digest.
 - [x] root fingerprint pinned in the CLI (`noct registry keys` / `verify`)
 - [x] publish transport via the authenticated `gh` CLI (TLS, redirects, uploads)
 - [x] real publication path: `noct registry publish --yes` (`noct publish` remains dry-run)
+- [x] generic HTTPS adapter for consumer `noct add/get/outdated` (`--index <dir|https-url>`)
+- [x] first production package: `semver@0.2.0` (snapshot 3), consumed from a fresh project with `noct run --frozen --offline`
 - [ ] production canary release (staging publish path validated 2026-12-13; clean install, tamper/rotation/yank/offline checks still pending)
 - [ ] first `gui-<slug>` package release and `libs/ui` pinned to published versions
 

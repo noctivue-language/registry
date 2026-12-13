@@ -182,7 +182,7 @@ Status of the remaining steps:
    (install commit `fdd6f8d`). `packages: []`.
 3. **DONE:** verified byte-exact installation and signature/fingerprint binding
    with the local fixture suite (`noct-cli/tests/registry_index_v1.rs`, 5/5 pass).
-4. **CAPABILITY READY, nothing published yet:** `noct registry publish` packages
+4. **DONE for the first package:** `noct registry publish` packages
    deterministically, signs with the publisher key, creates immutable GitHub
    Release assets, binds the manifest by hash, adds the catalog record, bumps
    `snapshot_version`, re-signs with the root, verifies, commits and pushes.
@@ -190,7 +190,9 @@ Status of the remaining steps:
    deterministically, validate its manifest, compute hashes, obtain the
    publisher signature, create the immutable `<name>-<version>` Release with its
    assets, add the signed catalog record, bump `snapshot_version`, re-sign, and
-   verify from a clean consumer project.
+   verify from a clean consumer project. `semver@0.2.0` was published to the
+   production registry as snapshot 3; a fresh consumer project resolved it over
+   HTTPS, fetched/verified it, and ran `noct run --frozen --offline`.
 5. **PENDING (production), VALIDATED IN STAGING:** the full publish path was
    exercised on 2026-12-13 against a disposable private staging repo: Release
    assets, hash fetch-back, snapshot 3 signed by the pinned root, verification,
@@ -198,6 +200,11 @@ Status of the remaining steps:
    install, tampered-catalog and tampered-archive rejection, key rotation, yank,
    frozen/offline rebuild, and old-lock retention before any `gui-<slug>`
    package and before moving `libs/ui` to published versions.
+6. **DONE:** consumer fetch is no longer local-only. `noct add/get/outdated`
+   accept `--index <dir|https-url>`; the HTTPS adapter verifies the signed
+   catalog against the pinned root, enforces HTTPS, allow-listed hosts
+   (redirects included), size limits and timeouts, and binds manifest hashes,
+   publisher keys and archive hashes before writing the store.
 
 A registry push is a package release operation; a Noctivue source-repo push is
 not. Keep the two statuses separate in release notes and CI.
